@@ -127,6 +127,11 @@ hl.config({
     repeat_rate = 50,
     -- focus follows clicks and keys only, never the mouse passing by
     follow_mouse = 0,
+    -- mice: no pointer acceleration. The same hand move always moves the
+    -- cursor the same distance, so aim (osu, shooters, MOBA) stays consistent.
+    -- Speed comes from the mouse's DPI and the game's sensitivity, not from here
+    -- (sensitivity stays at 0 = 1:1).
+    accel_profile = "flat",
   },
   -- X11 apps (Steam, games) at the screen's real resolution, not drawn small
   -- and stretched by the monitor scale. Steam's own scale: see hyprland.start.
@@ -145,6 +150,13 @@ hl.config({
     background_color = "rgba(" .. cfg.palette.bg[1] .. "ff)",
   },
 })
+
+-- touchpads keep libinput's adaptive acceleration (flat is too slow to cross the screen)
+for _, d in ipairs(hl.get_devices()) do
+  if d.type == "pointer" and d.name and d.name:find("touchpad") then
+    hl.device({ name = d.name, accel_profile = "adaptive" })
+  end
+end
 
 
 -- volume keys: 5% steps up to 100%; with SUPER held up to 150% (software
