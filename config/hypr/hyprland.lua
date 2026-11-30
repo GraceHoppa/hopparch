@@ -129,9 +129,9 @@ hl.config({
     follow_mouse = 0,
     -- mice: no pointer acceleration. The same hand move always moves the
     -- cursor the same distance, so aim (osu, shooters, MOBA) stays consistent.
-    -- Speed comes from the mouse's DPI and the game's sensitivity, not from here
-    -- (sensitivity stays at 0 = 1:1).
+    -- Speed: flat profile multiplies by 1 + sensitivity, so 0.8 = 1.8x (Ysaye 11-30).
     accel_profile = "flat",
+    sensitivity = 0.8,
   },
   -- X11 apps (Steam, games) at the screen's real resolution, not drawn small
   -- and stretched by the monitor scale. Steam's own scale: see hyprland.start.
