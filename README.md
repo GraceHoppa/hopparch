@@ -142,6 +142,7 @@ A file you edited is kept as `<file>.bak-<date>`, then replaced with the repo co
 | `profiles/` | The **full** and **minimal** overlays. |
 | `system/` | greetd, systemd (timers, zram swap values), reflector, makepkg. |
 | `dev/` | Checks and the test-VM helpers. Not installed. |
+| `extras/hoppix/` | [Hoppix](extras/hoppix/), a falling-block puzzle for the terminal. One C file. |
 
 Your own Hyprland binds and settings go in `~/.config/hypr/local.lua` (plain Lua, the
 same `hl.bind` / `hl.config` calls as `hyprland.lua`). hopparch never ships, syncs or
