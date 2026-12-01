@@ -15,12 +15,12 @@
  * Layout: core (the rules; no malloc, no floats, no I/O) -> bot (the demo
  * player) -> screen buffer -> terminal -> scores -> screens -> main.
  */
-#define _POSIX_C_SOURCE 200809L
-#define _DEFAULT_SOURCE /* TIOCGWINSZ and SIGWINCH on glibc */
+/* glibc, musl and Android: POSIX 2008 + BSD bits (SIGWINCH, TIOCGWINSZ). Not
+ * _POSIX_C_SOURCE: on macOS and the BSDs that would hide those two. */
+#define _DEFAULT_SOURCE
 
 #include <errno.h>
 #include <limits.h>
-#include <poll.h>
 #include <signal.h>
 #include <stdarg.h>
 #include <stdbool.h>
@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/select.h>
 #include <sys/stat.h>
 #include <termios.h>
 #include <time.h>
@@ -552,16 +553,27 @@ static bool esc_cut(const unsigned char *b, size_t n)
     return true;
 }
 
+/* wait up to ms for a key: >0 there is one, 0 timeout, <0 error or signal.
+ * select, not poll: poll on a terminal is broken on some macOS versions. */
+static int wait_key(int ms)
+{
+    fd_set r;
+    FD_ZERO(&r);
+    FD_SET(STDIN_FILENO, &r);
+    struct timeval tv = { ms / 1000, (ms % 1000) * 1000 };
+    return select(STDIN_FILENO + 1, &r, NULL, NULL, &tv);
+}
+
 static int read_keys(int *keys, int max)
 {
     unsigned char b[128];
     size_t n = 0;
     for (int tries = 0; tries < 3; tries++) {
         ssize_t r = read(STDIN_FILENO, b + n, sizeof b - n);
+        if (r == 0 && tries == 0) return -1; /* ready but empty: hung up */
         if (r > 0) n += (size_t)r;
         if (n == sizeof b || !esc_cut(b, n)) break;
-        struct pollfd p = { STDIN_FILENO, POLLIN, 0 };
-        if (poll(&p, 1, 30) <= 0) break;
+        if (wait_key(30) <= 0) break;
     }
     int k = 0;
     for (size_t i = 0; i < n && k < max; i++) {
@@ -1209,13 +1221,10 @@ int main(int argc, char **argv)
         if (sig_winch) { sig_winch = 0; term_size(); }
         if (sig_cont) { sig_cont = 0; term_raw(); term_size(); }
         int64_t wait = next - now_ns();
-        struct pollfd p = { STDIN_FILENO, POLLIN, 0 };
-        int r = poll(&p, 1, wait > 0 ? (int)((wait + 999999) / 1000000) : 0);
-        if (r > 0 && (p.revents & POLLIN)) {
+        if (wait_key(wait > 0 ? (int)((wait + 999999) / 1000000) : 0) > 0) {
             int keys[128], n = read_keys(keys, 128);
+            if (n < 0) break; /* the terminal went away */
             for (int i = 0; i < n && !A.quit; i++) on_key(keys[i]);
-        } else if (r > 0 && (p.revents & (POLLHUP | POLLERR))) {
-            break;
         }
         int64_t now = now_ns();
         for (int steps = 0; now >= next && steps < 8; steps++) {
