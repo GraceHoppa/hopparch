@@ -59,7 +59,9 @@
   // red REC badge while something records (any script touches $XDG_RUNTIME_DIR/hopparch-rec,
   // then pkill -RTMIN+8 waybar for an instant update). Hidden otherwise.
   "custom/rec": {
-    "exec": "[ -e \"$XDG_RUNTIME_DIR/hopparch-rec\" ] && echo '{\"text\":\"● REC\",\"class\":\"on\"}' || echo '{\"text\":\"\"}'",
+    // green "● 1x" instead while $XDG_RUNTIME_DIR/hopparch-explain exists (a part to keep at
+    // normal speed in the edit)
+    "exec": "if [ -e \"$XDG_RUNTIME_DIR/hopparch-explain\" ]; then echo '{\"text\":\"● 1x\",\"class\":\"explain\"}'; elif [ -e \"$XDG_RUNTIME_DIR/hopparch-rec\" ]; then echo '{\"text\":\"● REC\",\"class\":\"on\"}'; else echo '{\"text\":\"\"}'; fi",
     "return-type": "json",
     "interval": 5,
     "signal": 8

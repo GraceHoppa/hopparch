@@ -51,3 +51,4 @@ window#waybar {
 
 /* recording (custom/rec in config.jsonc) */
 #custom-rec.on { background: #c01c28; color: #ffffff; font-weight: bold; padding: 0 10px; }
+#custom-rec.explain { background: #26a269; color: #ffffff; font-weight: bold; padding: 0 10px; }
