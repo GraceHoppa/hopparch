@@ -13,20 +13,30 @@ Runs in any Linux terminal, on the bare console, over SSH, on a Raspberry Pi.
 ## Play
 
 ```sh
+curl -fsSL https://raw.githubusercontent.com/GraceHoppa/hopparch/main/extras/hoppix/install.sh | sh
+hoppix
+```
+
+The installer downloads `hoppix.c`, compiles it on your machine and puts the game in
+`~/.local/bin`. No root, nothing outside your home; run it again to update. From a
+clone of this repo, `sh extras/hoppix/install.sh` builds the copy next to it.
+
+Or by hand, it's one file:
+
+```sh
 curl -LO https://raw.githubusercontent.com/GraceHoppa/hopparch/main/extras/hoppix/hoppix.c
 cc -O2 -o hoppix hoppix.c
 ./hoppix
 ```
 
-That's all of it. The compiler is the only thing it needs:
+The compiler is the only thing it needs (the installer says which command to run
+when it's missing):
 
 | System | Get a compiler |
 |---|---|
 | hopparch | already there |
 | Arch Linux | `sudo pacman -S --needed gcc` |
 | Raspberry Pi OS, Debian, Ubuntu | `sudo apt install gcc` |
-
-To keep it: `install -Dm755 hoppix ~/.local/bin/hoppix`.
 
 The screen is 40x21 characters, so an 80x24 terminal or the Linux console
 (Ctrl+Alt+F3, no desktop needed) fits it with room to spare. Smaller, and the
