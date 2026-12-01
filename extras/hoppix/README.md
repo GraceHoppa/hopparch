@@ -38,7 +38,7 @@ Get a compiler first (and `curl`, where it says so), then run the line above.
 | Gentoo | gcc is already there | not yet |
 | NixOS | `nix-shell -p gcc curl`, then the line inside it | not yet |
 | Android, Termux | `pkg install clang curl` | not yet |
-| Windows, WSL | the line for its distro (Ubuntu by default) | not yet |
+| Windows | WSL only: `wsl --install`, then the Ubuntu line inside it. A native Windows compiler stops with an error, on purpose | not yet |
 | ChromeOS, Linux development environment | `sudo apt install gcc curl` (it's Debian) | not yet |
 | macOS | `xcode-select --install` | not yet |
 | FreeBSD | `cc` is already there; the script uses `fetch` | not yet |

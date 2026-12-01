@@ -15,6 +15,11 @@
  * Layout: core (the rules; no malloc, no floats, no I/O) -> bot (the demo
  * player) -> screen buffer -> terminal -> scores -> screens -> main.
  */
+/* No native Windows build, on purpose: Hoppix lives in a Unix terminal. */
+#if defined(_WIN32) || defined(__CYGWIN__)
+#error "Hoppix doesn't build on Windows itself. Use WSL: run 'wsl --install' in PowerShell, restart, open Ubuntu, then the install line from the README in there."
+#endif
+
 /* glibc, musl and Android: POSIX 2008 + BSD bits (SIGWINCH, TIOCGWINSZ). Not
  * _POSIX_C_SOURCE: on macOS and the BSDs that would hide those two. */
 #define _DEFAULT_SOURCE
@@ -618,18 +623,21 @@ static char score_path[1024];
 static void scores_load(void)
 {
     const char *x = getenv("XDG_DATA_HOME"), *h = getenv("HOME");
-    if (x && *x == '/') snprintf(score_path, sizeof score_path, "%s/hoppix/scores", x);
-    else if (h && *h) snprintf(score_path, sizeof score_path, "%s/.local/share/hoppix/scores", h);
+    int len;
+    if (x && *x == '/') len = snprintf(score_path, sizeof score_path, "%s/hoppix/scores", x);
+    else if (h && *h) len = snprintf(score_path, sizeof score_path, "%s/.local/share/hoppix/scores", h);
     else return;
+    /* cut short: it would name some other file, so no saving at all */
+    if (len < 0 || (size_t)len >= sizeof score_path) { score_path[0] = 0; return; }
     FILE *f = fopen(score_path, "r");
     if (!f) return;
-    char name[8];
+    char name[4]; /* %3s: 3 letters + NUL */
     unsigned s;
     while (nscores < 5 && fscanf(f, "%3s %u", name, &s) == 2) {
         bool ok = true;
         for (char *p = name; *p; p++) ok &= *p >= 'A' && *p <= 'Z';
         if (!ok) continue;
-        memcpy(scores[nscores].name, name, 4);
+        snprintf(scores[nscores].name, sizeof scores[nscores].name, "%s", name);
         scores[nscores++].score = s;
     }
     fclose(f);
@@ -1120,11 +1128,24 @@ static long num(const char *s, long lo, long hi, const char *what)
     char *end;
     errno = 0;
     long v = s ? strtol(s, &end, 10) : 0;
-    if (!s || errno || *end || v < lo || v > hi) {
+    if (!s || errno || end == s || *end || v < lo || v > hi) {
         fprintf(stderr, "hoppix: %s wants a number %ld-%ld\n", what, lo, hi);
         exit(2);
     }
     return v;
+}
+
+/* 0 .. UINT32_MAX: strtoul, since a 32-bit long (armhf Pi OS) stops at 2^31 - 1 */
+static uint32_t seed_num(const char *s)
+{
+    char *end;
+    errno = 0;
+    unsigned long v = s && *s >= '0' && *s <= '9' ? strtoul(s, &end, 10) : 0;
+    if (!s || !(*s >= '0' && *s <= '9') || errno || *end || v > UINT32_MAX) {
+        fprintf(stderr, "hoppix: --seed wants a number 0-%lu\n", (unsigned long)UINT32_MAX);
+        exit(2);
+    }
+    return (uint32_t)v;
 }
 
 static void parse_args(int argc, char **argv)
@@ -1134,7 +1155,7 @@ static void parse_args(int argc, char **argv)
         if (!strcmp(a, "--help") || !strcmp(a, "-h")) { usage(); exit(0); }
         else if (!strcmp(a, "--version")) { puts("hoppix " HOPPIX_VERSION); exit(0); }
         else if (!strcmp(a, "--level")) { opt.level = (int)num(v, 0, 20, a); i++; }
-        else if (!strcmp(a, "--seed")) { opt.seed = (uint32_t)num(v, 0, 4294967295L, a); opt.seeded = true; i++; }
+        else if (!strcmp(a, "--seed")) { opt.seed = seed_num(v); opt.seeded = true; i++; }
         else if (!strcmp(a, "--no-intro")) opt.no_intro = true;
         else if (!strcmp(a, "--quiet")) opt.quiet = true;
         else if (!strcmp(a, "--demo")) opt.demo = true;
