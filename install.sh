@@ -558,6 +558,34 @@ all_done() {
   fi
 }
 
+# A failed archinstall run in this ISO session leaves the new system mounted
+# at /mnt (the EFI partition too) and its LUKS mapping open: the next read of
+# the EFI partition would fail and a new LUKS format would find the disk busy.
+# Unmount and close them. Unused mappings only: a busy one stays open.
+release_mnt() {
+  if mountpoint -q /mnt; then
+    say "Unmounting /mnt (left over from an earlier attempt)"
+    umount -R /mnt || die "couldn't unmount /mnt: close whatever uses it (a shell cd'ed there?), then run install.sh again"
+  fi
+  local name
+  while read -r name; do
+    cryptsetup close "$name" 2>/dev/null || true
+  done < <(lsblk -lno NAME,TYPE | awk '$2 == "crypt" {print $1}')
+}
+
+# A mirror that stalls mid-download (pacman: "Operation too slow") fails the
+# whole base install, and it happens now and then. The partitions are already
+# confirmed, so: one more try after a pause, from scratch.
+install_base() {
+  run_archinstall
+  [[ $REVIEW == yes ]] && return 0
+  grep -qE '^[^#].*[[:space:]]/[[:space:]]' /mnt/etc/fstab 2>/dev/null && return 0
+  warn "the base install didn't finish (often a stalled mirror): trying once more in 15 seconds"
+  sleep 15
+  release_mnt
+  run_archinstall
+}
+
 # Same ISO session, archinstall finished, clone or setup did not. /mnt is still
 # the new system. Skip the format questions.
 resume_setup() {
@@ -583,12 +611,13 @@ scan
 show_scan
 choose_profile
 resume_setup || true
+release_mnt
 find_partitions
 ask_install_settings
 confirm_install
 clean_esp
 write_config
-run_archinstall
+install_base
 boot_entry
 run_setup
 all_done

@@ -322,6 +322,19 @@ settings() { luajit "$tmp/show-settings.lua" "$set_dir" "$1" 2>"$tmp/settings.er
 for w in gaps_out border_sise palette.focus palette.texxt schemes; do
   grep -q "user.lua: $w: " "$tmp/settings.err" || fail "settings: no warning for $w"
 done
+
+# a base install that stops short (no /mnt/etc/fstab) is tried exactly once more,
+# after releasing /mnt; --review never retries
+runs=$( source "$fns"
+  n=0; run_archinstall() { n=$((n + 1)); }; release_mnt() { echo released; }; sleep() { :; }
+  grep() { return 1; }   # the fstab check: never complete
+  REVIEW=no install_base >/dev/null 2>&1; echo "$n" )
+[[ $runs == 2 ]] || fail "install_base: a failed base install ran $runs times, not 2"
+runs=$( source "$fns"
+  n=0; run_archinstall() { n=$((n + 1)); }; release_mnt() { :; }; sleep() { :; }
+  grep() { return 1; }
+  REVIEW=yes install_base >/dev/null 2>&1; echo "$n" )
+[[ $runs == 1 ]] || fail "install_base: --review retried"
 echo 'return {' > "$set_dir/broken.lua"
 [[ $(settings broken.lua) == $'4\tnil\t8\t2\t000000\te8e4dc\t1' ]] || fail "settings: a broken user.lua did not fall back to the defaults"
 [[ $(settings missing.lua) == $'4\tnil\t8\t2\t000000\te8e4dc\t0' ]] || fail "settings: a missing user.lua is not plain defaults"
