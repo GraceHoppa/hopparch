@@ -44,7 +44,7 @@ fuzzel --check-config >/dev/null 2>&1 && echo "ok   fuzzel" || echo "BAD  fuzzel
 python3 -c "import json,re,sys; json.loads(re.sub(r'^\s*//.*$','',open(sys.argv[1]).read(),flags=re.M))" ~/.config/waybar/config.jsonc && echo "ok   waybar json"
 for f in ~/.config/scripts/*.sh; do [[ -x $f ]] && bash -n "$f" && echo "ok   $(basename "$f")" || echo "BAD  $f"; done
 [[ $(getent passwd test | cut -d: -f7) == /usr/bin/fish ]] && echo "ok   login shell fish"
-echo "stashed launcher entries: $(grep -l -x '# hopparch-stash' ~/.local/share/applications/*.desktop 2>/dev/null | wc -l)"
+echo "hopparch launcher entries: $(grep -l -x '# hopparch-stash' ~/.local/share/applications/*.desktop 2>/dev/null | wc -l)"
 
 section "Memory"
 free -m | awk 'NR==2 {printf "used %d MiB of %d MiB\n", $3, $2}'

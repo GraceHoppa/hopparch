@@ -37,8 +37,6 @@ PROFILE_FILE="$HOME_/.config/hopparch/profile"
 PROFILE=${PROFILE_ARG:-$(cat "$PROFILE_FILE" 2>/dev/null || echo full)}
 [[ $PROFILE == full || $PROFILE == minimal ]] || die "profile must be full or minimal, not '$PROFILE'"
 
-# launcher entries hidden from SUPER+D (and listed in "Stashed apps")
-STASHED=$(grep -v -e '^#' -e '^\s*$' config/hopparch/stashed.list)
 
 
 packages() {
@@ -180,22 +178,26 @@ copy_config() {
   runuser -u "$USER_" -- env HOME="$HOME_" bash config/scripts/sync.sh --no-pull --repo="$PWD" --profile="$PROFILE"
 }
 
-# a same-named entry in ~/.local/share/applications overrides the system one
+# Apps hidden from SUPER+D are one list, ~/.config/hopparch/hidden.list (sync seeds it,
+# HoppCong edits it). Here: the launcher's own entries, written fresh on every run.
 stash_apps() {
-  say "Stashing launcher clutter"
-  local dir="$HOME_/.local/share/applications" app
+  say "Launcher entries: Hidden apps, Games"
+  local dir="$HOME_/.local/share/applications" list="$HOME_/.config/hopparch/hidden.list" old
   runuser -u "$USER_" -- mkdir -p "$dir"
-  # drop our old overrides first, so names removed from the list come back
+  # ours from the last run, and the per-app overrides the old stashed.list made
   # (|| true: grep finding nothing is fine and must not stop setup.sh)
   grep -l -x '# hopparch-stash' "$dir"/*.desktop 2>/dev/null | xargs -r rm -f || true
-  for app in $STASHED; do
-    printf '[Desktop Entry]\n# hopparch-stash\nType=Application\nName=%s\nNoDisplay=true\nHidden=true\n' "$app" \
-      | runuser -u "$USER_" -- tee "$dir/$app.desktop" >/dev/null
-  done
-  # the one entry that opens the stashed list
-  printf '[Desktop Entry]\n# hopparch-stash\nType=Application\nName=Stashed apps\nIcon=folder\nExec=%s\n' \
-    "$HOME_/.config/scripts/stashed.sh" \
-    | runuser -u "$USER_" -- tee "$dir/hopparch-stashed.desktop" >/dev/null
+  # before 12-02 there were two lists: the old stashed.list joins hidden.list once
+  old="$HOME_/.config/hopparch/stashed.list"
+  if [[ -f $old ]]; then
+    grep -v -e '^#' -e '^\s*$' "$old" | while read -r app; do
+      grep -qx -- "$app" "$list" 2>/dev/null || echo "$app"
+    done | runuser -u "$USER_" -- tee -a "$list" >/dev/null
+    rm -f "$old"
+  fi
+  printf '[Desktop Entry]\n# hopparch-stash\nType=Application\nName=Hidden apps\nIcon=folder\nExec=%s hidden\n' \
+    "$HOME_/.config/scripts/launcher.sh" \
+    | runuser -u "$USER_" -- tee "$dir/hopparch-hidden.desktop" >/dev/null
   # Steam's games in a list of their own (games.sh); Steam is full profile only
   if [[ $PROFILE == full ]]; then
     printf '[Desktop Entry]\n# hopparch-stash\nType=Application\nName=Games\nIcon=applications-games\nExec=%s\n' \
@@ -206,7 +208,7 @@ stash_apps() {
 
 # "Wi-Fi", "Bluetooth"... entries in SUPER+D, all opening settings.sh. Only for
 # hardware this machine has, so a desktop gets no Battery entry. Regenerated
-# on every run, like the stashed apps.
+# on every run, like the launcher entries above.
 settings_entries() {
   say "Settings entries in the launcher"
   local dir="$HOME_/.local/share/applications" name arg

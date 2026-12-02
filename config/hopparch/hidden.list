@@ -1,0 +1,15 @@
+# Apps hidden from SUPER+D, one .desktop id per line (the file name without
+# ".desktop"). Your file: hopparch writes it only when it is missing, and
+# HoppCong's Search page edits it. "Hidden apps" in SUPER+D opens them.
+# These come with other packages (sound, ffmpeg, waybar, thunar), so they
+# can't be uninstalled. Delete a line to put the app back.
+avahi-discover
+bssh
+bvnc
+qv4l2
+qvidcap
+xgps
+xgpsspeed
+xfce4-about
+thunar-bulk-rename
+thunar-settings

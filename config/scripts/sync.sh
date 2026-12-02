@@ -26,7 +26,7 @@ PROFILE=${PROFILE:-$(cat "$PROFILE_FILE" 2>/dev/null || echo full)}
 # copies of what was installed last time, to tell your edits from ours
 STATE="$HOME/.local/state/hopparch/installed"
 # files in ~/.config that are yours to edit: the repo only seeds them
-USER_FILES="hopparch/lock-text hopparch/game-faces"
+USER_FILES="hopparch/lock-text hopparch/game-faces hopparch/hidden.list"
 
 notes=()
 note() { echo "$*"; notes+=("$*"); }
