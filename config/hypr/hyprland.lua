@@ -5,8 +5,6 @@ local scripts  = os.getenv("HOME") .. "/.config/scripts"
 
 
 hl.on("hyprland.start", function()
-  -- ~/Vault passphrase prompt. Quiet until the vault exists (~/.cipher).
-  hl.exec_cmd(scripts .. "/unlock-vault.sh")
   -- the top bar; its top-left icon shows/hides the mouse bar (waybar/mouse.jsonc)
   hl.exec_cmd("waybar")
   -- notifications (screenshot saved, app messages)
