@@ -1,4 +1,7 @@
-# archinstall 4.4: config format notes (for hopparch)
+# archinstall: config format notes (for hopparch)
+
+Read from 4.4; install.sh is tested on 4.4 and 4.5 (TESTED_ARCHINSTALL). The working example
+of a config is `write_config` in install.sh. Cut 12-02: custom_commands (unused) and the full example.
 
 Ground truth: the installed source on the Arch ISO, `archinstall 4.4-1`, at
 `/usr/lib/python3.14/site-packages/archinstall/`. All `file:line` references below are relative to that directory.
@@ -262,31 +265,6 @@ The keys below are read from the merged config+creds dict. archinstall writes th
 
 ---
 
-## Q7. `custom_commands`
-
-`run_custom_user_commands` (installer.py:2132-2143):
-- Each string is written to `/mnt/var/tmp/user-command.N.sh` and run as `arch-chroot -S /mnt bash /var/tmp/user-command.N.sh`, i.e. **as root inside the new system's chroot** (`-S` = via systemd-run on the ISO; the target's systemd is not running).
-- Multi-line strings are fine.
-
-Order in `perform_installation` (scripts/guided.py:52-184):
-1. mount → pacstrap base → locale/hostname/mkinitcpio
-2. zram → bootloader → network
-3. **create users + passwords**
-4. applications (audio) → profile → `packages`
-5. timezone → ntp → root password
-6. profile post_install → `services`
-7. btrfs snapshots
-8. **custom_commands**
-9. **genfstab**
-
-So users exist when custom_commands run, but **`/etc/fstab` has not been generated yet**.
-
-**A non-zero exit raises `SysCallError` and aborts the install** (genfstab is skipped too). Guard commands with `|| true` where appropriate.
-
-The username is chosen in the TUI, so a command should look it up, e.g. `u=$(getent passwd 1000 | cut -d: -f1); runuser -u "$u" -- ...`.
-
----
-
 ## Q8. `archinstall --config file.json` without `--silent`
 
 Yes, it opens the main menu pre-filled [src]. `GlobalMenu` → `AbstractMenu._sync_from_config()` copies every `ArchConfig` attribute into its menu item (menu/abstract_menu.py). Nothing is asked up-front except the Wi-Fi/network check.
@@ -348,104 +326,11 @@ Suggested command: `archinstall --config /tmp/hopparch/user_configuration.json [
 
 ---
 
-## Complete example `user_configuration.json`
-
-Layout:
-- Existing `/dev/vda1`: ESP, reformatted FAT32, `/boot`.
-- Existing `/dev/vda2`: LUKS + btrfs with subvolumes.
-- GRUB, linux, pipewire, NetworkManager, no desktop, UTC, en_US.UTF-8, us.
-
-Before using it:
-- The start/size values assume a 40 GiB GPT disk partitioned with 1 MiB alignment (vda1 = sectors 2048..2099199, vda2 = 2099200..83884031). **The script must replace them with the real values from sysfs** (see Q2).
-- `disk_encryption` is included for the case where you also pass `encryption_password` via `--creds` (option 2 in Q3). **Without that password this block is dropped** and the user must enable LUKS in the TUI (option 1).
-- Users and root password are left for the TUI.
-
-Parsed OK [dry-run]. Installing it was not tested.
-
-```json
-{
-    "archinstall-language": "English",
-    "script": "guided",
-    "disk_config": {
-        "config_type": "manual_partitioning",
-        "device_modifications": [
-            {
-                "device": "/dev/vda",
-                "wipe": false,
-                "partitions": [
-                    {
-                        "obj_id": "hopparch-efi",
-                        "status": "modify",
-                        "type": "primary",
-                        "dev_path": "/dev/vda1",
-                        "start": {"value": 2048, "unit": "sectors", "sector_size": {"value": 512, "unit": "B"}},
-                        "size": {"value": 1073741824, "unit": "B", "sector_size": {"value": 512, "unit": "B"}},
-                        "fs_type": "fat32",
-                        "mountpoint": "/boot",
-                        "mount_options": [],
-                        "flags": ["boot", "esp"],
-                        "btrfs": []
-                    },
-                    {
-                        "obj_id": "hopparch-root",
-                        "status": "modify",
-                        "type": "primary",
-                        "dev_path": "/dev/vda2",
-                        "start": {"value": 2099200, "unit": "sectors", "sector_size": {"value": 512, "unit": "B"}},
-                        "size": {"value": 41873833984, "unit": "B", "sector_size": {"value": 512, "unit": "B"}},
-                        "fs_type": "btrfs",
-                        "mountpoint": null,
-                        "mount_options": ["compress=zstd"],
-                        "flags": [],
-                        "btrfs": [
-                            {"name": "@", "mountpoint": "/"},
-                            {"name": "@home", "mountpoint": "/home"},
-                            {"name": "@log", "mountpoint": "/var/log"},
-                            {"name": "@pkg", "mountpoint": "/var/cache/pacman/pkg"},
-                            {"name": "@snapshots", "mountpoint": "/.snapshots"}
-                        ]
-                    }
-                ]
-            }
-        ],
-        "disk_encryption": {
-            "encryption_type": "luks",
-            "partitions": ["hopparch-root"],
-            "lvm_volumes": []
-        }
-    },
-    "bootloader_config": {"bootloader": "Grub", "uki": false, "removable": false},
-    "kernels": ["linux"],
-    "app_config": {"audio_config": {"audio": "pipewire"}},
-    "network_config": {"type": "nm"},
-    "profile_config": {"profile": {"main": "Minimal"}, "gfx_driver": null, "greeter": null},
-    "locale_config": {"kb_layout": "us", "sys_lang": "en_US.UTF-8", "sys_enc": "UTF-8", "console_font": "default8x16"},
-    "timezone": "UTC",
-    "ntp": true,
-    "hostname": "archlinux",
-    "swap": {"enabled": true, "algorithm": "zstd"},
-    "pacman_config": {"parallel_downloads": 5, "color": true},
-    "packages": ["git", "base-devel"],
-    "services": [],
-    "custom_commands": []
-}
-```
-
-Optional companion `creds.json` (only for option 2 in Q3; tmpfs, delete after):
-```json
-{"encryption_password": "<typed by the user in the hopparch script>"}
-```
-
-Windows-ESP variant: in partition 1 set `"status": "existing"` and keep `"fs_type": "fat32"`, `"flags": ["boot","esp"]`, `"mountpoint": "/boot"`. Keep `"removable": false`.
-
----
-
 ## Gotchas summary
 1. `disk_encryption` without `encryption_password` is **silently dropped**, and the TUI does not warn.
 2. `modify` = delete + recreate the partition entry + format. start/size/flags must match reality. **Never** use `"wipe": true` on a disk with Windows.
 3. `sector_size` must be an object, not `null`. `Percent` is not a unit. `dev_path`, `mountpoint` and `mount_options` keys are mandatory in every partition.
 4. `gfx_driver` does nothing with the Minimal profile, so put driver packages in `packages`.
-5. `custom_commands` run as root in the chroot before genfstab. A failing command aborts the install.
 6. `removable` defaults to **true** when a `bootloader_config` omits it.
 7. Snapper (`btrfs_options`) conflicts with a user-made `@snapshots` at `/.snapshots` [NOT VERIFIED at runtime].
 8. `archinstall-language` is read with a hyphen but saved with an underscore, so a saved config loses the language (cosmetic).
