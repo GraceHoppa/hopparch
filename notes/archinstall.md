@@ -331,6 +331,6 @@ Suggested command: `archinstall --config /tmp/hopparch/user_configuration.json [
 2. `modify` = delete + recreate the partition entry + format. start/size/flags must match reality. **Never** use `"wipe": true` on a disk with Windows.
 3. `sector_size` must be an object, not `null`. `Percent` is not a unit. `dev_path`, `mountpoint` and `mount_options` keys are mandatory in every partition.
 4. `gfx_driver` does nothing with the Minimal profile, so put driver packages in `packages`.
-6. `removable` defaults to **true** when a `bootloader_config` omits it.
-7. Snapper (`btrfs_options`) conflicts with a user-made `@snapshots` at `/.snapshots` [NOT VERIFIED at runtime].
-8. `archinstall-language` is read with a hyphen but saved with an underscore, so a saved config loses the language (cosmetic).
+5. `removable` defaults to **true** when a `bootloader_config` omits it.
+6. Snapper (`btrfs_options`) conflicts with a user-made `@snapshots` at `/.snapshots` [NOT VERIFIED at runtime].
+7. `archinstall-language` is read with a hyphen but saved with an underscore, so a saved config loses the language (cosmetic).
