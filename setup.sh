@@ -182,19 +182,17 @@ copy_config() {
 # HoppCong edits it). Here: the launcher's own entries, written fresh on every run.
 stash_apps() {
   say "Launcher entries: Hidden apps, Games"
-  local dir="$HOME_/.local/share/applications" list="$HOME_/.config/hopparch/hidden.list" old
+  local dir="$HOME_/.local/share/applications" list="$HOME_/.config/hopparch/hidden.list" old app
   runuser -u "$USER_" -- mkdir -p "$dir"
-  # ours from the last run, and the per-app overrides the old stashed.list made
-  # (|| true: grep finding nothing is fine and must not stop setup.sh)
+  # Before 12-02 apps were stashed by per-app override files (Hidden=true); sync has
+  # already removed the old stashed.list by now. Those apps join hidden.list once.
+  grep -l -x '# hopparch-stash' "$dir"/*.desktop 2>/dev/null | while read -r old; do
+    grep -qx 'Hidden=true' "$old" || continue
+    app=${old##*/}; app=${app%.desktop}
+    grep -qx -- "$app" "$list" 2>/dev/null || echo "$app"
+  done | runuser -u "$USER_" -- tee -a "$list" >/dev/null || true
+  # then ours from the last run go (|| true: grep finding nothing must not stop setup.sh)
   grep -l -x '# hopparch-stash' "$dir"/*.desktop 2>/dev/null | xargs -r rm -f || true
-  # before 12-02 there were two lists: the old stashed.list joins hidden.list once
-  old="$HOME_/.config/hopparch/stashed.list"
-  if [[ -f $old ]]; then
-    grep -v -e '^#' -e '^\s*$' "$old" | while read -r app; do
-      grep -qx -- "$app" "$list" 2>/dev/null || echo "$app"
-    done | runuser -u "$USER_" -- tee -a "$list" >/dev/null
-    rm -f "$old"
-  fi
   printf '[Desktop Entry]\n# hopparch-stash\nType=Application\nName=Hidden apps\nIcon=folder\nExec=%s hidden\n' \
     "$HOME_/.config/scripts/launcher.sh" \
     | runuser -u "$USER_" -- tee "$dir/hopparch-hidden.desktop" >/dev/null
