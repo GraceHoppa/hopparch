@@ -3,6 +3,7 @@
 # the lock-text line drawn on it (~/.config/hopparch/lock-text; an empty file
 # draws nothing). SUPER+SHIFT+Escape, the power menu's Lock, and hypridle before
 # any sleep. Colours: ~/.config/swaylock/config (from the palette).
+# 15 minutes into a lock the screen goes dark; any key or mouse move wakes it.
 # The picture is cached in $XDG_RUNTIME_DIR and redrawn when the text, the
 # wallpaper, the colours or the screen size change. If drawing fails for any
 # reason, it still locks, on the plain colour.
@@ -12,7 +13,7 @@ conf=$HOME/.config/swaylock/config
 text_file=$HOME/.config/hopparch/lock-text
 wall=$HOME/.config/hopparch/wallpaper
 dir=${XDG_RUNTIME_DIR:-/tmp}/hopparch-lock
-mkdir -p -m 700 "$dir"
+mkdir -p "$dir" && chmod 700 "$dir"
 
 # "# hopparch-colours: <bg> <text>" in the rendered swaylock config
 read -r bg fg < <(sed -n 's/^# hopparch-colours: //p' "$conf" 2>/dev/null)
@@ -47,7 +48,11 @@ if command -v magick >/dev/null; then
 fi
 
 if [[ -n $img ]]; then
-  exec swaylock -f -i "$img"
+  swaylock -f -i "$img"
 else
-  exec swaylock -f
+  swaylock -f
 fi
+# dark after 15 minutes, only if this same lock is still up (an unlock and a new
+# lock in between starts its own timer)
+pid=$(pidof -s swaylock) || exit 0
+setsid -f sh -c "sleep ${LOCK_DARK_AFTER:-900}; kill -0 $pid 2>/dev/null && hyprctl dispatch 'hl.dsp.dpms(\"off\")'" >/dev/null 2>&1

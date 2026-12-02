@@ -144,6 +144,9 @@ hl.config({
     disable_splash_rendering = true,
     force_default_wallpaper = 0,
     background_color = "rgba(" .. cfg.palette.bg[1] .. "ff)",
+    -- a dark screen (lock.sh turns it off 15 min into a lock) wakes on any key or mouse move
+    key_press_enables_dpms = true,
+    mouse_move_enables_dpms = true,
   },
 })
 
