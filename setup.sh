@@ -84,6 +84,11 @@ AUR=${HOPPARCH_AUR:-https://aur.archlinux.org}
 # commit id here (git ls-remote $AUR/wvkbd-deskintl.git HEAD). Empty = always
 # the latest, unread.
 WVKBD_AUR_COMMIT="437e5098b9d842890cfd6fd0c75ed5a46ef30bc7"
+# That PKGBUILD downloads wvkbd's source from sourcehut but skips the checksum
+# (sha512sums=SKIP), so the commit alone doesn't pin what gets built. This is
+# the sha512 of its v0.19.4 tarball, read 12-02 (same files as the GitHub
+# mirror's v0.19.4): makepkg refuses any other. Update it with the commit.
+WVKBD_SRC_SHA512="e9a877eac4913375a3ea160966d0822ed15be540234148ba2638e5b7c19cfa885b962eba260a0f782a762324732454cf48668d85307a748decb198abeb009784"
 onscreen_keyboard() {
   local tmp ver deps
   tmp=$(mktemp -d)
@@ -92,6 +97,13 @@ onscreen_keyboard() {
      { [[ -n $WVKBD_AUR_COMMIT ]] && ! runuser -u "$USER_" -- env HOME="$HOME_" git -C "$tmp/wvkbd" checkout -q "$WVKBD_AUR_COMMIT"; }; then
     warn "could not get wvkbd from the AUR: no on-screen keyboard until the next ./setup.sh"
     rm -rf "$tmp"; return 0
+  fi
+  if [[ -n $WVKBD_AUR_COMMIT && -n $WVKBD_SRC_SHA512 ]]; then
+    runuser -u "$USER_" -- sed -i "s/^sha512sums=('SKIP')\$/sha512sums=('$WVKBD_SRC_SHA512')/" "$tmp/wvkbd/PKGBUILD"
+    if ! grep -q "$WVKBD_SRC_SHA512" "$tmp/wvkbd/PKGBUILD"; then
+      warn "wvkbd's PKGBUILD changed shape, its source can't be pinned: not built, no on-screen keyboard"
+      rm -rf "$tmp"; return 0
+    fi
   fi
   ver=$(awk '$1 == "pkgver" {v = $3} $1 == "pkgrel" {r = $3} END {print v "-" r}' "$tmp/wvkbd/.SRCINFO")
   if [[ $(pacman -Q wvkbd-deskintl 2>/dev/null) == "wvkbd-deskintl $ver" ]]; then
