@@ -41,8 +41,6 @@ window#waybar {
 #battery { padding: 0 10px; }
 #tray { padding: 0 10px; }
 #tray > .needs-attention { color: #d0a050; }
-#custom-ecoflow { padding: 0 10px; }
-#custom-ecoflow.low { color: #d0a050; }
 
 #custom-mousebar:hover,
 #custom-power:hover {

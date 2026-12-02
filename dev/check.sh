@@ -211,63 +211,6 @@ volrun
 grep -q 'nothing is playing' "$vol/notes" || fail "App volume with no streams did not say so"
 [[ ! -s $vol/wpctl.log ]] || fail "App volume with no streams changed something"
 
-# ecoflow.sh: fake curl records its arguments and stdin and answers from a file.
-# Keys must never reach a command line, the signature must match EcoFlow's.
-eco=$tmp/eco
-mkdir -p "$eco/bin"
-cat > "$eco/bin/curl" << 'SH'
-#!/bin/bash
-printf '%s\n' "$@" > "${ECOLOG:?}.argv"
-cat > "$ECOLOG.stdin"
-[[ -e $ECOLOG.down ]] && exit 7
-cat "$ECOLOG.reply"
-SH
-chmod +x "$eco/bin/curl"
-ecorun() { PATH="$eco/bin:$PATH" ECOLOG=$eco/log ECOFLOW_KEYS=$eco/keys bash "$root/config/scripts/ecoflow.sh" "$@"; }
-
-rm -f "$eco/keys"
-[[ -z $(ecorun) ]] || fail "ecoflow: no keys file still printed something"
-[[ ! -e $eco/log.argv ]] || fail "ecoflow: no keys file still called curl"
-
-printf 'access=AK1\nsecret=bad secret\nsn=SN1\n' > "$eco/keys"
-ecorun | grep -q 'malformed' || fail "ecoflow: a malformed secret was not refused"
-[[ ! -e $eco/log.argv ]] || fail "ecoflow: a malformed key file still called curl"
-
-printf 'access=AKtest123\nsecret=SKsecret456\nsn=R6SNtest789\n' > "$eco/keys"
-cat > "$eco/log.reply" << 'JSON'
-{"code":"0","message":"Success","data":{"cmsBattSoc":87.4,"powInSumW":0,"powOutSumW":45.6,"cmsDsgRemTime":372,"cmsChgRemTime":5999}}
-JSON
-out=$(ecorun)
-[[ $(jq -r .text <<<"$out") == "EF 87%" ]] || fail "ecoflow: wrong text: $out"
-[[ $(jq -r .tooltip <<<"$out") == "In 0 W  ·  Out 46 W  ·  6h 12m left" ]] || fail "ecoflow: wrong tooltip: $out"
-for s in AKtest123 SKsecret456 R6SNtest789; do
-  grep -q "$s" "$eco/log.argv" && fail "ecoflow: $s is on curl's command line"
-done
-grep -q SKsecret456 "$eco/log.stdin" && fail "ecoflow: the secret was sent to curl"
-grep -q 'url = "https://api-e.ecoflow.com/iot-open/sign/device/quota/all?sn=R6SNtest789"' "$eco/log.stdin" ||
-  fail "ecoflow: wrong URL"
-hdr() { sed -n "s/^header = \"$1: \(.*\)\"$/\1/p" "$eco/log.stdin"; }
-want=$(printf 'sn=R6SNtest789&accessKey=AKtest123&nonce=%s&timestamp=%s' "$(hdr nonce)" "$(hdr timestamp)" |
-  openssl dgst -sha256 -hmac SKsecret456 -r | cut -d' ' -f1)
-[[ $(hdr sign) == "$want" ]] || fail "ecoflow: signature does not match EcoFlow's scheme"
-
-echo '{"code":"0","data":{"cmsBattSoc":15,"powInSumW":300,"powOutSumW":20,"cmsChgRemTime":95}}' > "$eco/log.reply"
-out=$(ecorun)
-[[ $(jq -r .class <<<"$out") == charging && $(jq -r .tooltip <<<"$out") == *"full in 1h 35m"* ]] ||
-  fail "ecoflow: charging not shown: $out"
-echo '{"code":"0","data":{"cmsBattSoc":15,"powInSumW":0,"powOutSumW":20}}' > "$eco/log.reply"
-[[ $(ecorun | jq -r .class) == low ]] || fail "ecoflow: 15% discharging is not low"
-
-echo '{"code":"8521","message":"signature is wrong"}' > "$eco/log.reply"
-ecorun | grep -q 'signature is wrong' || fail "ecoflow: an API error was not shown"
-echo '{"code":"0","data":{"someOtherName":1}}' > "$eco/log.reply"
-[[ -z $(ecorun) ]] || fail "ecoflow: unknown field names still printed something"
-[[ $(ecorun fields) == someOtherName ]] || fail "ecoflow: fields did not list the names"
-echo 'not json' > "$eco/log.reply"
-ecorun | grep -q unreadable || fail "ecoflow: a broken reply was not caught"
-touch "$eco/log.down"
-ecorun | grep -q 'did not answer' || fail "ecoflow: no internet was not shown"
-
 # a reinstall over a finished hopparch: its own boot files (linux-lts too) on the
 # same root are an earlier attempt, cleaned and formatted, not "another Linux"
 own_esp() {

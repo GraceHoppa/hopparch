@@ -85,22 +85,6 @@ Mullvad is installed and left unconfigured: log in and connect in its app. The w
 | `Super` + `Shift` + `E` | Power menu |
 | `Super` + `Shift` + `Esc` | Lock |
 
-## EcoFlow on the bar
-
-Optional. The bar can show an EcoFlow power station: charge, watts in and out, time left. It reads EcoFlow's developer API once a minute and never sends commands. Get an access key and a secret key at developer.ecoflow.com, then write them into the unlocked vault:
-
-```bash
-mkdir -p ~/Vault/ecoflow && (umask 077; nvim ~/Vault/ecoflow/keys)
-```
-
-```
-access=<access key>
-secret=<secret key>
-sn=<device serial, from the app>
-```
-
-Outside Europe add `host=api.ecoflow.com`. With no file, or the vault locked, the module stays hidden. If it shows nothing with the vault open, `~/.config/scripts/ecoflow.sh fields` lists the names your model reports.
-
 ## Update
 
 ```bash
@@ -117,7 +101,6 @@ A file you edited is kept as `<file>.bak-<date>`, then replaced with the repo co
   - an EFI partition that won't mount is refused and nothing is formatted; one that already holds
     files is kept
   - saved Wi-Fi profiles are never deleted or created again; WPA3-only networks get SAE
-  - the EcoFlow keys never reach a command line, and the request signature matches EcoFlow's scheme
 - **Test VM.** Installs go into a QEMU VM (UEFI) from the Arch ISO before real hardware.
   `dev/vm-check.sh` then reads the VM over SSH: Hyprland running with no config errors, the bar
   and services up, configs that parse, failed services, errors in the log since boot.

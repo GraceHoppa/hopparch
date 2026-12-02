@@ -7,7 +7,7 @@
   "include": ["~/.config/waybar/stats.jsonc"],
   "modules-left": ["custom/mousebar", "wireplumber", "group/stats", "custom/wifi"],
   "modules-center": ["custom/rec", "wlr/taskbar"],
-  "modules-right": ["tray", "clock", "custom/ecoflow", "battery#bat0", "battery#bat1", "custom/power"],
+  "modules-right": ["tray", "clock", "battery#bat0", "battery#bat1", "custom/power"],
 
   // open windows: icon only, one row. Middle click closes.
   "wlr/taskbar": {
@@ -65,14 +65,6 @@
     "return-type": "json",
     "interval": 5,
     "signal": 8
-  },
-
-  // EcoFlow power station from EcoFlow's cloud, once a minute. Hidden until
-  // ~/Vault/ecoflow/keys exists and the vault is unlocked. Read only.
-  "custom/ecoflow": {
-    "exec": "$HOME/.config/scripts/ecoflow.sh",
-    "return-type": "json",
-    "interval": 60
   },
 
   // hidden when there is no battery. Lightning only while it is actually charging.
