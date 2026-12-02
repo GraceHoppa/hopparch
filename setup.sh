@@ -46,7 +46,7 @@ packages() {
     fish eza zoxide fzf bat glow neovim btop firefox thunar xdg-terminal-exec \
     greetd greetd-tuigreet wtype \
     brightnessctl power-profiles-daemon python-gobject fastfetch \
-    grim slurp wl-clipboard cliphist mako libnotify hyprlock hypridle hyprpaper \
+    grim slurp wl-clipboard cliphist mako libnotify swaylock imagemagick hypridle hyprpaper \
     ttf-jetbrains-mono-nerd noto-fonts adwaita-fonts \
     jq pacman-contrib reflector upower \
     gocryptfs rtkit wireless-regdb \
@@ -320,6 +320,10 @@ leftovers() {
   fi
   # the passwordless sudo rule for cpu-cap.sh: nothing gets root without a password
   rm -f /etc/sudoers.d/hopparch-cpu-cap
+  # hyprlock: the lock screen is swaylock since 12-02 (hyprlock took no keys after a laptop resume)
+  if pacman -Q hyprlock >/dev/null 2>&1; then
+    pacman -Rns --noconfirm hyprlock >/dev/null || warn "could not remove hyprlock"
+  fi
 }
 
 # A second kernel in the boot menu: if a new `linux` breaks the boot, pick

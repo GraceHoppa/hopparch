@@ -8,7 +8,7 @@ pick() { fuzzel --dmenu --prompt "$1" || true; }
 sure() { [[ $(printf 'No\nYes' | pick "$1? ") == Yes ]]; }
 
 case $(printf 'Lock\nSleep\nLogout\nRestart\nShutdown' | pick 'power> ') in
-  Lock)     pidof hyprlock || hyprlock ;;
+  Lock)     ~/.config/scripts/lock.sh ;;
   Sleep)    systemctl suspend ;;
   Logout)   sure Logout   && hyprctl dispatch 'hl.dsp.exit()' ;;
   Restart)  sure Restart  && systemctl reboot ;;

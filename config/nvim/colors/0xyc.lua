@@ -1,6 +1,6 @@
 -- hopparch nvim: the 0xyc look. The editor itself (background, text, lines,
 -- menus) uses the same colours as the rest of the desktop (kitty, waybar,
--- fuzzel, mako, hyprland, hyprlock). Code gets six muted tones on top, all
+-- fuzzel, mako, hyprland, swaylock). Code gets six muted tones on top, all
 -- about as bright as each other so none of them shouts:
 --
 --   amber + bold     language keywords           the skeleton of the code
@@ -19,7 +19,7 @@ local c = {
   mid   = "#8a877f", -- comments, line numbers
   cream = "#e8e4dc", -- normal text
   white = "#ffffff", -- emphasis and matches (fuzzel uses it for the match)
-  red   = "#c23d3d", -- failure only (hyprlock's fail_color)
+  red   = "#c23d3d", -- failure only (the lock screen's wrong password)
   -- code tones
   amber  = "#d7a96b",
   sage   = "#a9c29b",

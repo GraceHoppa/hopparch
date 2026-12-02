@@ -11,7 +11,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("waybar")
   -- notifications (screenshot saved, app messages)
   hl.exec_cmd("mako")
-  -- lock before any sleep; laptops sleep after 10 min idle (hypridle.conf)
+  -- lock before any sleep (hypridle.conf: no idle timer)
   hl.exec_cmd("hypridle")
   -- clipboard history for SUPER+CTRL+V: record every copy, text and images.
   -- Wiped first at every login, so nothing copied lasts past a restart.
@@ -177,8 +177,8 @@ local act = {
   reload       = { hl.dsp.exec_cmd("hyprctl reload") },
   -- power menu from the keyboard (the bar's power icon opens the same one)
   power_menu   = { hl.dsp.exec_cmd(scripts .. "/power-menu.sh") },
-  -- lock the screen (hyprlock.conf: black, one line of text, password)
-  lock         = { hl.dsp.exec_cmd("pidof hyprlock || hyprlock") },
+  -- lock the screen (lock.sh: swaylock over the wallpaper + your lock-text line)
+  lock         = { hl.dsp.exec_cmd(scripts .. "/lock.sh") },
   -- screenshots: path of the saved file is copied (screenshot.sh)
   shot_full    = { hl.dsp.exec_cmd(scripts .. "/screenshot.sh full") },
   shot_region  = { hl.dsp.exec_cmd(scripts .. "/screenshot.sh region") },
