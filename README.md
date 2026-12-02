@@ -65,9 +65,9 @@ A battery, or a portable chassis, marks the machine as a laptop. The package lis
 
 Under 6 GB of RAM or under 4 cores, the suggestion is **minimal**. Otherwise it is **full**. You can take the other one.
 
-Both profiles get the desktop, Firefox, the file manager, Neovim, Mullvad, snapshots, the firewall, and `linux-lts` as a second kernel in the boot menu. Bluetooth is installed only with an adapter, and stays off until you turn it on in Settings. **full** also gets Steam, the 32-bit drivers for the GPUs it found, gamemode, the compilers, `mpv`, and `imv`.
+Both profiles get the desktop, Firefox, the file manager, Neovim, snapshots, the firewall, and `linux-lts` as a second kernel in the boot menu. Bluetooth is installed only with an adapter, and stays off until you turn it on in Settings. **full** also gets Steam, the 32-bit drivers for the GPUs it found, gamemode, the compilers, `mpv`, and `imv`.
 
-Mullvad is installed and left unconfigured: log in and connect in its app. The wallpaper file is not in this repo. Copy a picture to `~/.config/hopparch/wallpaper` after the first login.
+No VPN app comes with it: that's your pick. The wallpaper file is not in this repo. Copy a picture to `~/.config/hopparch/wallpaper` after the first login.
 
 ## Daily keys
 

@@ -37,7 +37,7 @@
     "tooltip": false
   },
 
-  // icons of apps running in the background (Mullvad, Steam...). Left click
+  // icons of apps running in the background (Steam, a VPN...). Left click
   // opens the app, right click its menu.
   "tray": {
     "icon-size": 16,

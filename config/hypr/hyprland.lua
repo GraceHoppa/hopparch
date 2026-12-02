@@ -20,10 +20,6 @@ hl.on("hyprland.start", function()
   hl.exec_cmd(scripts .. "/wallpaper.sh")
   -- Steam's games only under "Games" in SUPER+D, not in the main list
   hl.exec_cmd(scripts .. "/games.sh hide")
-  -- Mullvad's app, only when its own "Launch app on start-up" is on (that
-  -- writes this autostart file; Hyprland doesn't read autostart by itself).
-  -- With "Start minimized" it goes straight to the bar's tray.
-  hl.exec_cmd("[ -e ~/.config/autostart/mullvad-vpn.desktop ] && mullvad-vpn")
   -- X11 apps draw at full resolution (xwayland.force_zero_scaling below), so
   -- Steam scales its own UI to the first monitor's scale instead of being
   -- stretched blurry. Read here: monitors exist only once Hyprland runs.

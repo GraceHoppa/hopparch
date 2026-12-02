@@ -53,24 +53,6 @@ packages() {
     openssh
 }
 
-# Mullvad on every profile (minimal and full): installed so its app works,
-# nothing configured. The package only prints "systemctl enable"; it does not
-# enable the daemon, and the unit looks for ca.crt in /opt/Mullvad VPN/resources/
-# while the file ships in /usr/lib/mullvad-vpn/. Without both, the app cannot
-# reach the daemon. Logging in, connecting and lockdown are left to you.
-mullvad_vpn() {
-  say "Mullvad VPN"
-  pacman -S --needed --noconfirm mullvad-vpn
-  mkdir -p "/opt/Mullvad VPN/resources"
-  ln -sfn /usr/lib/mullvad-vpn/ca.crt "/opt/Mullvad VPN/resources/ca.crt"
-  systemctl enable mullvad-daemon.service
-  # only when it is not running: a start pulls in mullvad-early-boot-blocking,
-  # which writes "Blocked" over the live tunnel's firewall and kills DNS
-  if booted && ! systemctl is-active --quiet mullvad-daemon.service; then
-    systemctl start mullvad-daemon.service
-  fi
-}
-
 # The on-screen keyboard (mouse bar's kbd button) comes from the AUR
 # (wvkbd-deskintl, the desktop layout): built as the user, since makepkg
 # refuses root. Rebuilt only when the AUR version differs from the installed
@@ -458,7 +440,6 @@ EOF
 
 
 packages
-mullvad_vpn
 onscreen_keyboard
 [[ $PROFILE == full ]] && full_extras
 copy_config
