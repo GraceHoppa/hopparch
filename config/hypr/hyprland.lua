@@ -149,9 +149,10 @@ hl.config({
 })
 
 -- touchpads keep libinput's adaptive acceleration (flat is too slow to cross the screen)
+-- and 1x speed: the mice's 1.8x (input.sensitivity) is for aiming with a mouse
 for _, d in ipairs(hl.get_devices()) do
   if d.type == "pointer" and d.name and d.name:find("touchpad") then
-    hl.device({ name = d.name, accel_profile = "adaptive" })
+    hl.device({ name = d.name, accel_profile = "adaptive", sensitivity = 0 })
   end
 end
 
