@@ -170,7 +170,8 @@ local act = {
   terminal     = { hl.dsp.exec_cmd(terminal) },
   launcher     = { hl.dsp.exec_cmd(scripts .. "/launcher.sh") },
   browser      = { hl.dsp.exec_cmd(browser) },
-  files        = { hl.dsp.exec_cmd(files) },
+  -- not on the game space: a stray SUPER+F would open the file manager over the game
+  files        = { hl.dsp.exec_cmd("[ \"$(hyprctl activeworkspace -j | jq -r .name)\" = games ] || exec " .. files) },
   -- btop, almost the whole screen. btop.sh picks the cell count from this monitor.
   btop         = { hl.dsp.exec_cmd(scripts .. "/btop.sh") },
   -- close.sh: closes the focused window, but never a game (full profile)
