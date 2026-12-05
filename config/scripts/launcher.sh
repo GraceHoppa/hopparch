@@ -32,7 +32,7 @@ entries() {
       delete v; section = ""
     }
     /^\[/ { section = $0; next }
-    section == "[Desktop Entry]" && /^[A-Za-z]+=/ && !($1 in v) {
+    section == "[Desktop Entry]" && /^[A-Za-z-]+=/ && !($1 in v) {
       key = $1; sub(/^[^=]*=/, ""); v[key] = $0
     }
     ENDFILE {
@@ -41,7 +41,7 @@ entries() {
         rank = -1
         if (v["Type"] != "Application" || v["Name"] == "" || v["Hidden"] == "true") rank = -1
         else if (v["TryExec"] != "" && system("command -v \"" v["TryExec"] "\" >/dev/null 2>&1")) rank = -1
-        else if (v["Exec"] ~ /steam:\/\/rungameid\//) rank = 1
+        else if (v["Exec"] ~ /steam:\/\/rungameid\// || v["X-Hopparch-Game"] == "true") rank = 1
         else if (v["NoDisplay"] != "true") rank = 0
         if (rank >= 0) print rank, v["Name"], FILENAME, v["Name"] " " v["GenericName"] " " id, v["Icon"]
       }
