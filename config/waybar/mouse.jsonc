@@ -4,8 +4,8 @@
 // starts belongs to Hyprland, not to this bar: hiding the bar closes nothing.
 // kbd: the first click starts the keyboard, later clicks hide/show it
 // (SIGRTMIN); it stays running, so a latched Shift/Super is never left stuck.
-// us/ua: the keyboard layout (hyprland.lua kb_layout), click to switch; there is
-// no key bind for it.
+// us/ua: the keyboard layout (hyprland.lua kb_layout), click to switch; the
+// key bind is SUPER+SHIFT+N (settings.lua "lang").
 // ◀ ▶: the open workspaces of this monitor; ▶ on the last one makes a new
 // empty one (scripts/workspace.sh).
 {

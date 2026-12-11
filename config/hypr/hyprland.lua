@@ -114,7 +114,7 @@ hl.config({
   },
   animations = { enabled = false },
   input = {
-    -- us first; ua is second and is switched only from the mouse bar (no key bind)
+    -- us first; ua is second, switched by SUPER+SHIFT+N (bind "lang") or the mouse bar
     kb_layout = "us,ua",
     -- held keys repeat after 0.3 s, 50x per second (defaults: 0.6 s, 25x)
     repeat_delay = 300,
@@ -188,6 +188,8 @@ local act = {
   clipboard    = { hl.dsp.exec_cmd(scripts .. "/clipboard.sh") },
   -- kaomoji: copied (paste with Ctrl+V); your own list first, folders, + add
   kaomoji      = { hl.dsp.exec_cmd(scripts .. "/kaomoji.sh") },
+  -- keyboard layout: us <-> ua (the mouse bar's us/ua button does the same)
+  lang         = { hl.dsp.exec_cmd("hyprctl switchxkblayout all next") },
   -- volume without volume keys (default SUPER+F9 down, SUPER+F10 up to 150%)
   volume_down  = { hl.dsp.exec_cmd(vol .. sink .. "5%-"), media() },
   volume_up    = { hl.dsp.exec_cmd(vol .. "-l 1.5" .. sink .. "5%+"), media() },

@@ -76,7 +76,7 @@ return {
   bind_order = { "terminal", "launcher", "browser", "files", "close", "fullscreen",
                  "windows", "scratch", "scratch_send", "focus_dir", "move_dir",
                  "resize_dir", "drag", "ws_go", "ws_send", "shot_full", "shot_region",
-                 "clipboard", "kaomoji", "volume_down", "volume_up", "btop", "lock",
+                 "clipboard", "kaomoji", "lang", "volume_down", "volume_up", "btop", "lock",
                  "power_menu", "reload", "cheatsheet" },
   binds = {
     terminal     = { "SUPER + Return",        type = "bind", label = "Terminal" },
@@ -98,6 +98,7 @@ return {
     shot_region  = { "SUPER + SHIFT + S",     type = "bind", label = "Screenshot: region" },
     clipboard    = { "SUPER + CTRL + V",      type = "bind", label = "Clipboard history" },
     kaomoji      = { "CTRL + SUPER + period", type = "bind", label = "Kaomoji" },
+    lang         = { "SUPER + SHIFT + N",     type = "bind", label = "Keyboard layout: us / ua" },
     volume_down  = { "SUPER + F9",            type = "bind", label = "Volume down" },
     volume_up    = { "SUPER + F10",           type = "bind", label = "Volume up, up to 150%" },
     btop         = { "CTRL + ALT + Delete",   type = "bind", label = "System monitor (btop)" },
