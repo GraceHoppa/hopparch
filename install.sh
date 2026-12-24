@@ -43,9 +43,10 @@ ask_value() { local a; read -rp "$1 [$2]: " a </dev/tty; echo "${a:-$2}"; }
 ask_secret() {
   local a b
   while true; do
-    read -rsp "$1: " a </dev/tty; echo >/dev/tty
-    read -rsp "$1 again: " b </dev/tty; echo >/dev/tty
-    [[ -n $a && $a == "$b" ]] && { echo "$a"; return; }
+    # IFS=: a space at either end is part of the password
+    IFS= read -rsp "$1: " a </dev/tty; echo >/dev/tty
+    IFS= read -rsp "$1 again: " b </dev/tty; echo >/dev/tty
+    [[ -n $a && $a == "$b" ]] && { printf '%s\n' "$a"; return; }
     echo "empty or not matching, again" >/dev/tty
   done
 }
@@ -220,8 +221,8 @@ classify_esp() {
   #  - empty or not FAT: formatted
   #  - Windows' boot files: kept, only mounted at /boot
   #  - an earlier hopparch attempt on this same root (its grub.cfg names the
-  #    root partition): those files are removed after the final yes, the
-  #    rest is kept
+  #    root partition, outside the os-prober part: that lists other systems):
+  #    those files are removed after the final yes, the rest is kept
   #  - another Linux's kernels or boot loader: refused. Two Linux systems
   #    can't share /boot (same kernel file names), and archinstall's GRUB
   #    would overwrite the other one's
@@ -242,7 +243,7 @@ classify_esp() {
                 -o -ipath './efi/*/systemd-bootx64.efi' \) ! -ipath './efi/boot/*' ! -ipath './grub/*' ! -ipath './loader/*' | sort)
     if [[ -n $linux ]]; then
       root_uuid=$(lsblk -no UUID "$ROOT" | head -1)
-      if [[ -n $root_uuid && -f $m/grub/grub.cfg ]] && grep -q -- "$root_uuid" "$m/grub/grub.cfg" \
+      if [[ -n $root_uuid && -f $m/grub/grub.cfg ]] && grep -q -- "$root_uuid" <(sed '/^### BEGIN .*os-prober ###$/,/^### END .*os-prober ###$/d' "$m/grub/grub.cfg") \
          && ! grep -vixE "\./($own|EFI/GRUB/grubx64\.efi)" <<<"$linux" | grep -q .; then
         ESP_CLEAN=("${OWN_BOOT[@]}" EFI/GRUB)
       else
@@ -587,7 +588,7 @@ install_base() {
 }
 
 # Same ISO session, archinstall finished, clone or setup did not. /mnt is still
-# the new system. Skip the format questions.
+# the new system. Yes = skip the format questions, only run setup.
 resume_setup() {
   grep -qE '^[^#].*[[:space:]]/[[:space:]]' /mnt/etc/fstab 2>/dev/null || return 1
   ask "This disk is already installed. Skip formatting and only run setup?" || return 1
@@ -600,9 +601,6 @@ resume_setup() {
   [[ $USERNAME =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "username: lowercase letters, digits, _ and - only"
   [[ -d /mnt/home/$USERNAME ]] || die "no /home/$USERNAME on the installed system"
   say "Skipping archinstall. Running setup only."
-  run_setup
-  all_done
-  exit 0
 }
 
 
@@ -610,7 +608,12 @@ preflight
 scan
 show_scan
 choose_profile
-resume_setup || true
+# run_setup stays outside the "if" test: bash ignores failed commands inside one
+if resume_setup; then
+  run_setup
+  all_done
+  exit 0
+fi
 release_mnt
 find_partitions
 ask_install_settings

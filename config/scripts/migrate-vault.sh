@@ -11,6 +11,7 @@ if ! mountpoint -q "$MOUNT"; then
   exit 1
 fi
 
+conflict=0
 move() {
   local src=$1 dest=$2
   if [[ -L $src ]]; then
@@ -35,7 +36,8 @@ move() {
     echo "both copies differ, left both:" >&2
     echo "  $src" >&2
     echo "  $dest" >&2
-    exit 1
+    conflict=1
+    return 0
   fi
   mkdir -p "$(dirname "$dest")"
   mv "$src" "$dest"
@@ -47,3 +49,4 @@ move "$HOME/.config/gh/hosts.yml" "$MOUNT/gh/hosts.yml"
 move "$HOME/.claude/.credentials.json" "$MOUNT/claude/credentials.json"
 move "$HOME/.claude.json" "$MOUNT/claude/claude.json"
 move "$HOME/.steam/steam.token" "$MOUNT/steam/steam.token"
+exit "$conflict"

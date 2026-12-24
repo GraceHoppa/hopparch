@@ -32,8 +32,9 @@ for f in "${files[@]}"; do
 done
 
 # --index: fuzzel prints the chosen line's number, not its text
+# --only-match: Enter on a search with no match starts nothing
 # --cache=/dev/null: no old launcher searches in this list
 # Noto Sans: kaomoji accents sit on their letters (see kaomoji.sh)
-i=$(printf '%s' "$lines" | fuzzel --dmenu --index --cache=/dev/null --font 'Noto Sans:size=13' --prompt 'games> ') || exit 0
+i=$(printf '%s' "$lines" | fuzzel --dmenu --index --only-match --cache=/dev/null --font 'Noto Sans:size=13' --prompt 'games> ') || exit 0
 # gio starts the .desktop file even though it is hidden from the launcher
 gio launch "${files[$i]}"

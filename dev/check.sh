@@ -48,6 +48,7 @@ src=$tmp/differ-src
 mkdir -p "$differ/.config/gh" "$differ/.claude" "$differ/.steam" "$differ/Vault" "$src/gh"
 echo only-home > "$differ/.config/gh/hosts.yml"
 echo only-vault > "$src/gh/hosts.yml"
+echo token > "$differ/.steam/steam.token"
 mount --bind "$src" "$differ/Vault"
 set +e
 HOME=$differ bash "$root/config/scripts/migrate-vault.sh" >"$tmp/differ.out" 2>"$tmp/differ.err"
@@ -57,6 +58,7 @@ set -e
 [[ $(cat "$differ/.config/gh/hosts.yml") == only-home ]]
 [[ $(cat "$src/gh/hosts.yml") == only-vault ]]
 grep -q 'both copies differ' "$tmp/differ.err"
+[[ -L $differ/.steam/steam.token ]] || { echo "a conflict stopped the files after it"; exit 1; }
 
 miss=$tmp/miss
 msrc=$tmp/miss-src
@@ -239,6 +241,21 @@ then
   fail "an EFI partition with another Linux's kernel was not refused"
 fi
 grep -q "another Linux's boot files" "$tmp/esp-other.out" || fail "the foreign kernel was not named as the reason"
+
+# another Linux whose GRUB only lists our root through os-prober keeps its files
+if ( source "$fns"
+     lsblk() { case "$*" in *UUID*) echo abcd-1234 ;; *) echo vfat ;; esac; }
+     mount() { own_esp "$4"; printf '%s\n' 'root=UUID=ffff-9999' '### BEGIN /etc/grub.d/30_os-prober ###' \
+                 'root=UUID=abcd-1234' '### END /etc/grub.d/30_os-prober ###' > "$4/grub/grub.cfg"; }
+     umount() { rm -rf "${1:?}"/*; }
+     # shellcheck disable=SC2034 # read by classify_esp
+     ESP=/dev/sda1 ROOT=/dev/sda2
+     classify_esp
+   ) >"$tmp/esp-prober.out" 2>&1 </dev/null
+then
+  fail "another Linux that lists our root through os-prober was not refused"
+fi
+grep -q "another Linux's boot files" "$tmp/esp-prober.out" || fail "the os-prober case was refused for another reason"
 
 # settings: user.lua wins key by key; a typo, a bad colour or a number out of
 # range is skipped with a warning and never stops the caller

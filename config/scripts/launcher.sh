@@ -40,7 +40,8 @@ entries() {
         seen[id] = 1
         rank = -1
         if (v["Type"] != "Application" || v["Name"] == "" || v["Hidden"] == "true") rank = -1
-        else if (v["TryExec"] != "" && system("command -v \"" v["TryExec"] "\" >/dev/null 2>&1")) rank = -1
+        # the value goes to a shell: only a plain name or path may
+        else if (v["TryExec"] != "" && (v["TryExec"] !~ /^[[:alnum:]_.+\/ -]+$/ || system("command -v \"" v["TryExec"] "\" >/dev/null 2>&1"))) rank = -1
         else if (v["Exec"] ~ /steam:\/\/rungameid\// || v["X-Hopparch-Game"] == "true") rank = 1
         else if (v["NoDisplay"] != "true") rank = 0
         if (rank >= 0) print rank, v["Name"], FILENAME, v["Name"] " " v["GenericName"] " " id, v["Icon"]

@@ -21,7 +21,7 @@ kitty -1 --title 'unlock vault' -e bash -c '
   set -euo pipefail
   echo "Unlock ~/Vault. The passphrase is not saved."
   if gocryptfs "$HOME/.cipher" "$HOME/Vault"; then
-    "$HOME/.config/scripts/migrate-vault.sh"
+    "$HOME/.config/scripts/migrate-vault.sh" || read -r -p "Press enter to close."
   else
     echo
     echo "Vault stayed locked."
