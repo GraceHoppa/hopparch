@@ -13,14 +13,15 @@
 --   grey + italic    comments                    prose
 --   red              errors                      failure only, as on the lock screen
 local c = {
-  black = "#000000", -- every background
-  dim   = "#2a2a28", -- cursor line, folds (kitty's selection colour)
-  grey  = "#3a3a38", -- borders, separators, visual selection
-  mid   = "#8a877f", -- comments, line numbers
-  cream = "#e8e4dc", -- normal text
-  white = "#ffffff", -- emphasis and matches (fuzzel uses it for the match)
-  red   = "#c23d3d", -- failure only (the lock screen's wrong password)
-  -- code tones
+  -- from the palette (settings.lua + your user.lua); the palette's name after each
+  black = "@bg:hex@", -- bg: every background
+  dim   = "@sel:hex@", -- sel: cursor line, folds (kitty's selection colour)
+  grey  = "@dim:hex@", -- dim: borders, separators, visual selection
+  mid   = "@muted:hex@", -- muted: comments, line numbers
+  cream = "@text:hex@", -- text: normal text
+  white = "@white:hex@", -- white: emphasis and matches (fuzzel uses it for the match)
+  red   = "@alert:hex@", -- alert: failure only (the lock screen's wrong password)
+  -- code tones: fixed, not in the palette
   amber  = "#d7a96b",
   sage   = "#a9c29b",
   slate  = "#8fb0c8",

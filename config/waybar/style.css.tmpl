@@ -1,4 +1,5 @@
-/* hopparch top bar: 0xyc, flat */
+/* hopparch top bar: 0xyc, flat. Colours from the palette (settings.lua +
+   user.lua); the REC badges keep their own red and green */
 * {
   font-family: "JetBrainsMono Nerd Font";
   font-size: 13px;
@@ -8,8 +9,8 @@
 }
 
 window#waybar {
-  background: #000000;
-  color: #e8e4dc;
+  background: @bg:hex@;
+  color: @text:hex@;
 }
 
 #custom-mousebar,
@@ -35,16 +36,16 @@ window#waybar {
 #cpu, #custom-cpu-temp, #custom-gpu, #memory {
   padding: 0 4px;
 }
-#cpu { padding-left: 10px; border-left: 1px solid #3a3a38; }
-#custom-gpu, #memory, #custom-wifi { border-left: 1px solid #3a3a38; padding-left: 10px; }
+#cpu { padding-left: 10px; border-left: 1px solid @dim:hex@; }
+#custom-gpu, #memory, #custom-wifi { border-left: 1px solid @dim:hex@; padding-left: 10px; }
 #custom-wifi { padding-right: 8px; }
 #battery { padding: 0 10px; }
 #tray { padding: 0 10px; }
-#tray > .needs-attention { color: #d0a050; }
+#tray > .needs-attention { color: @accent:hex@; }
 
 #custom-mousebar:hover,
 #custom-power:hover {
-  background: #3a3a38;
+  background: @dim:hex@;
 }
 
 /* recording (custom/rec in config.jsonc) */
