@@ -123,7 +123,7 @@ hl.config({
     follow_mouse = 0,
     -- mice: no pointer acceleration. The same hand move always moves the
     -- cursor the same distance, so aim (osu, shooters, MOBA) stays consistent.
-    -- Speed: flat profile multiplies by 1 + sensitivity, so 0.8 = 1.8x (Ysaye 11-30).
+    -- Speed: flat profile multiplies by 1 + sensitivity, so 0.8 = 1.8x.
     accel_profile = "flat",
     sensitivity = 0.8,
   },
