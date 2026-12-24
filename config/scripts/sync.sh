@@ -1,7 +1,8 @@
 #!/bin/bash
 # hopparch sync -- the repo is the only place config is edited; this brings it
 # to this device. No sudo: pulls the repo (fast-forward only), copies config/
-# (+ the profile's) into ~/.config, reloads Hyprland if its config changed.
+# (+ the profile's) into ~/.config, reloads Hyprland if its config changed
+# and waybar if one of its files did.
 #   by hand:      ~/.config/scripts/sync.sh   (never runs on its own)
 #   setup.sh:     runs it with --no-pull for the config part
 # A file you edited in ~/.config is kept as <file>.bak-<date> and replaced:
@@ -111,6 +112,11 @@ if printf '%s\n' "${changed[@]}" | grep -q '^hypr/'; then
     sig=$(ls -t "${XDG_RUNTIME_DIR:-/run/user/$UID}/hypr" 2>/dev/null | head -1) || true
   fi
   [[ -n $sig ]] && HYPRLAND_INSTANCE_SIGNATURE=$sig hyprctl reload >/dev/null 2>&1 || true
+fi
+
+# waybar doesn't reread its files by itself: SIGUSR2 reloads a running one
+if printf '%s\n' "${changed[@]}" | grep -q '^waybar/' && pgrep -u "$UID" -x waybar >/dev/null; then
+  pkill -USR2 -u "$UID" -x waybar || true   # || true: it may have just quit
 fi
 
 if ((${#notes[@]})) && command -v notify-send >/dev/null && [[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
